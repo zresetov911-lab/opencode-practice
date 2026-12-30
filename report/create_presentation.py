@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Создание presentation.pptx по материалам report.md."""
+# Скрипт для задания 3. Собираю презентацию по отчёту report.md
 
 from pathlib import Path
 
@@ -7,17 +7,16 @@ import matplotlib.pyplot as plt
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
-from pptx.oxml.ns import nsmap
 from pptx.oxml.xmlchemy import OxmlElement
-from pptx.util import Emu, Inches, Pt
+from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "presentation.pptx"
 CHART = ROOT / "_growth_chart.png"
 
+# один шрифт на все слайды, как просили в задании
 FONT = "Calibri"
 NAVY = RGBColor(0x1B, 0x3A, 0x4B)
-TEAL = RGBColor(0x1F, 0x7A, 0x8C)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 DARK = RGBColor(0x22, 0x22, 0x22)
 MUTED = RGBColor(0x55, 0x55, 0x55)
@@ -25,6 +24,7 @@ ROW_ALT = RGBColor(0xE8, 0xF1, 0xF4)
 
 
 def set_run_font(run, size, bold=False, color=DARK):
+    # ставлю Calibri и для обычного текста, и для кириллицы
     run.font.name = FONT
     run.font.size = Pt(size)
     run.font.bold = bold
@@ -49,9 +49,8 @@ def add_bg(slide, color):
 
 
 def add_title_bar(slide, text):
-    shape = slide.shapes.add_shape(
-        1, Inches(0), Inches(0), Inches(13.333), Inches(1.15)
-    )
+    # сверху делаю тёмную полоску с названием слайда
+    shape = slide.shapes.add_shape(1, Inches(0), Inches(0), Inches(13.333), Inches(1.15))
     shape.fill.solid()
     shape.fill.fore_color.rgb = NAVY
     shape.line.fill.background()
@@ -68,11 +67,12 @@ def add_footer(slide, page, total=11):
     box = slide.shapes.add_textbox(Inches(0.5), Inches(7.15), Inches(12.3), Inches(0.3))
     p = box.text_frame.paragraphs[0]
     run = p.add_run()
-    run.text = f"Яндекс · Сбер · VK  |  30.12.2026  |  {page}/{total}"
+    run.text = f"Практическая работа  |  30.12.2026  |  {page}/{total}"
     set_run_font(run, 12, color=MUTED)
 
 
 def add_bullets(slide, items, top=1.5, size=22):
+    # на слайде не больше 6 строк, поэтому список короткий
     box = slide.shapes.add_textbox(Inches(0.7), Inches(top), Inches(12.0), Inches(5.3))
     tf = box.text_frame
     tf.word_wrap = True
@@ -104,6 +104,7 @@ def set_cell(cell, text, bold=False, fill=None, color=DARK, size=14, center=Fals
 
 
 def make_chart():
+    # диаграмма нужна по заданию: хотя бы одна таблица или график
     labels = ["Яндекс\nвыручка +16%", "VK\nвыручка +15%", "Сбер\nприбыль +17%"]
     values = [16, 15, 17]
     colors = ["#1F7A8C", "#FC3F1D", "#21A038"]
@@ -136,26 +137,26 @@ def build():
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
-    # 1. Title
+    # слайд 1: титульный
     s = prs.slides.add_slide(blank)
     add_bg(s, NAVY)
-    box = s.shapes.add_textbox(Inches(0.9), Inches(2.1), Inches(11.5), Inches(3.2))
+    box = s.shapes.add_textbox(Inches(0.9), Inches(2.0), Inches(11.5), Inches(3.4))
     tf = box.text_frame
     tf.word_wrap = True
     p = tf.paragraphs[0]
     run = p.add_run()
-    run.text = "Три технологические компании России"
-    set_run_font(run, 36, bold=True, color=WHITE)
+    run.text = "Практическая работа: Яндекс, Сбер и VK"
+    set_run_font(run, 34, bold=True, color=WHITE)
     p = tf.add_paragraph()
     run = p.add_run()
-    run.text = "Яндекс, Сбер и VK: профиль, ключевые цифры и сравнение"
+    run.text = "Сравнение трёх компаний по открытым данным"
     set_run_font(run, 22, color=RGBColor(0xC9, 0xE4, 0xEA))
     p = tf.add_paragraph()
     run = p.add_run()
-    run.text = "Практическое задание OpenCode  ·  30 декабря 2026"
+    run.text = "Задание выполнил студент  ·  30 декабря 2026"
     set_run_font(run, 16, color=RGBColor(0xA8, 0xC5, 0xCC))
 
-    # 2. Goal and method
+    # слайд 2: цель и метод
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Цель и метод")
@@ -163,66 +164,66 @@ def build():
         s,
         [
             "Цель: собрать проверяемые сведения о трёх компаниях.",
-            "Объекты: Яндекс, Сбер, VK — тема практики без списка преподавателя.",
-            "Метод: открытый веб-поиск по официальным релизам и раскрытию.",
-            "Формат: таблица с источником и датой данных, без выдуманных цифр.",
-            "Период сравнения: итоги 2025 года и 9 месяцев 2026 года.",
+            "Тему я выбрал сам: Яндекс, Сбер и VK.",
+            "Искал цифры на официальных страницах и в раскрытии отчётности.",
+            "В таблицу ставил только то, что есть в источнике.",
+            "Сравнивал итоги 2025 года и 9 месяцев 2026 года.",
         ],
     )
     add_footer(s, 2)
 
-    # 3. Yandex
+    # слайд 3: Яндекс
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Яндекс")
     add_bullets(
         s,
         [
-            "Частная IT-компания, с 2004 года запущено более 90 сервисов.",
-            "Направления: поиск и ИИ, городские сервисы, Плюс, B2B-тех.",
-            "Выручка 2025: 1 441,1 млрд руб., рост 32% год к году.",
-            "Выручка 9 мес. 2026: 1 169,6 млрд руб., рост 16%.",
-            "Поиск: 110 млн MAU; Плюс: 51,9 млн подписчиков (3 кв. 2026).",
+            "Частная IT-компания, с 2004 года больше 90 сервисов.",
+            "Основные направления: поиск, городские сервисы, Плюс.",
+            "Выручка 2025: 1 441,1 млрд руб., рост 32%.",
+            "Выручка за 9 мес. 2026: 1 169,6 млрд руб., рост 16%.",
+            "Поиск: 110 млн MAU; Плюс: 51,9 млн подписчиков.",
             "Источник: yandex.ru/company/news, данные на 29.10.2026.",
         ],
     )
     add_footer(s, 3)
 
-    # 4. Sber
+    # слайд 4: Сбер
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Сбер")
     add_bullets(
         s,
         [
-            "Крупнейший банк России, Центральной и Восточной Европы.",
-            "Экосистема: СберБанк Онлайн, СберПрайм, GigaChat и прикладной ИИ.",
-            "Чистая прибыль МСФО 2025: 1 705,9 млрд руб., ROE 22,7%.",
-            "Чистая прибыль МСФО 9 мес. 2026: 1 529,9 млрд руб., рост 17%.",
-            "Розничные клиенты на конец 2025: 110,7 млн; корпоративные: 3,5 млн.",
+            "Крупный банк, плюс свои цифровые сервисы и GigaChat.",
+            "Чистая прибыль МСФО 2025: 1 705,9 млрд руб.",
+            "ROE за 2025 год: 22,7%.",
+            "Прибыль МСФО за 9 мес. 2026: 1 529,9 млрд руб., рост 17%.",
+            "Розничные клиенты на конец 2025: 110,7 млн.",
             "Источники: релиз МСФО 2025 и Интерфакс от 28.10.2026.",
         ],
     )
     add_footer(s, 4)
 
-    # 5. VK
+    # слайд 5: VK
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "VK")
     add_bullets(
         s,
         [
-            "Технологическая компания: ВКонтакте, Дзен, MAX, VK Видео, VK Tech.",
-            "Выручка 2025: 160,0 млрд руб., рост 8%; EBITDA 22,6 млрд руб.",
-            "Выручка 9 мес. 2026: 128,0 млрд руб., рост 15%.",
-            "EBITDA 9 мес. 2026: 20,2 млрд руб., рост 30%, рентабельность 16%.",
-            "ВКонтакте, 3 кв. 2026: MAU 93,2 млн, DAU 64,2 млн в России.",
+            "Компания развивает ВКонтакте, Дзен, MAX, VK Видео и VK Tech.",
+            "Выручка 2025: 160,0 млрд руб., рост 8%.",
+            "Выручка за 9 мес. 2026: 128,0 млрд руб., рост 15%.",
+            "EBITDA за 9 мес. 2026: 20,2 млрд руб., рост 30%.",
+            "ВКонтакте в 3 кв. 2026: MAU 93,2 млн, DAU 64,2 млн.",
             "Источник: vk.company, релизы от 19.03.2026 и 28.10.2026.",
         ],
     )
     add_footer(s, 5)
 
-    # 6. Chart
+    # слайд 6: диаграмма
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Динамика за 9 месяцев 2026")
@@ -230,11 +231,11 @@ def build():
     note = s.shapes.add_textbox(Inches(0.7), Inches(6.15), Inches(12.0), Inches(0.8))
     p = note.text_frame.paragraphs[0]
     run = p.add_run()
-    run.text = "У Яндекса и VK сравнивается рост выручки, у Сбера — рост чистой прибыли МСФО."
+    run.text = "У Яндекса и VK смотрю рост выручки, у Сбера — рост чистой прибыли МСФО."
     set_run_font(run, 14, color=MUTED)
     add_footer(s, 6)
 
-    # 7. Comparison table
+    # слайд 7: сравнительная таблица
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Сравнительная таблица")
@@ -260,39 +261,39 @@ def build():
             set_cell(table.cell(i, j), val, bold=(j == 0), fill=fill, size=13, center=(j > 0))
     add_footer(s, 7)
 
-    # 8. Scale note
+    # слайд 8: как я сравнивал компании
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Как читать сравнение")
     add_bullets(
         s,
         [
-            "Выручка Яндекса и VK сопоставима как доход технологической группы.",
-            "У Сбера основной масштаб отражает банковская прибыль и операционный доход.",
+            "Выручку Яндекса и VK можно сравнивать между собой.",
+            "У Сбера важнее прибыль и операционный доход, это банк.",
             "Операционный доход Сбера за 9 мес. 2026: 3 489,6 млрд руб.",
-            "Аудиторные метрики разные: клиенты банка, MAU поиска и MAU соцсети.",
-            "Поэтому в выводах сравниваются динамика и роль ИИ, а не «кто больше».",
+            "Клиенты банка, MAU поиска и MAU соцсети — разные цифры.",
+            "Поэтому я сравниваю рост и роль ИИ, а не только размер.",
         ],
     )
     add_footer(s, 8)
 
-    # 9. Conclusions
+    # слайд 9: выводы
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Выводы")
     add_bullets(
         s,
         [
-            "Все три компании показали рост в 2026 году: около 15–17% за 9 месяцев.",
-            "Яндекс остаётся самой крупной из двух технологических групп по выручке.",
-            "VK быстрее наращивает EBITDA, чем выручку: +30% за 9 месяцев 2026.",
-            "Сбер сочетает банковский масштаб с массовой розничной базой 110,7 млн.",
-            "ИИ у всех трёх уже встроен в продукты: Алиса, GigaChat, рекомендации VK.",
+            "Все три компании выросли в 2026 году примерно на 15–17%.",
+            "По выручке Яндекс крупнее VK.",
+            "У VK EBITDA растёт быстрее выручки: +30% за 9 месяцев.",
+            "У Сбера большая розничная база: 110,7 млн клиентов.",
+            "ИИ уже есть в продуктах всех трёх компаний.",
         ],
     )
     add_footer(s, 9)
 
-    # 10. Sources 1
+    # слайд 10: источники
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Источники")
@@ -309,7 +310,7 @@ def build():
     )
     add_footer(s, 10)
 
-    # 11. Sources 2
+    # слайд 11: остальные источники
     s = prs.slides.add_slide(blank)
     add_bg(s, WHITE)
     add_title_bar(s, "Источники и дата обращения")
@@ -320,14 +321,15 @@ def build():
             "VK, 9 мес. 2026: https://vk.company/ru/investors/info/12477/",
             "Презентация Яндекса 3Q26: IR-презентация на yastatic.net",
             "Дата обращения ко всем источникам: 30 декабря 2026.",
-            "Если цифры не было в открытом источнике, она не включалась в отчёт.",
+            "Цифру без источника в отчёт я не включал.",
         ],
         size=18,
     )
     add_footer(s, 11)
 
     prs.save(OUT)
-    print("saved", OUT, "slides", len(prs.slides))
+    print("Презентация сохранена:", OUT)
+    print("Слайдов:", len(prs.slides))
 
 
 if __name__ == "__main__":
